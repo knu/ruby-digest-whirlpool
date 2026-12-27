@@ -6,17 +6,13 @@
 
 ************************************************/
 
-#ifdef HAVE_RUBY_DIGEST_H
 #include "ruby/digest.h"
-#else
-#include "digest.h"
-#endif
 #include "whirlpool-algorithm.h"
 #include "whirlpool-portability.h"
 
 static void WP_Update(WP_Struct * const, const unsigned char * const, size_t);
 
-static rb_digest_metadata_t whirlpool = {
+static const rb_digest_metadata_t whirlpool = {
     RUBY_DIGEST_API_VERSION,
     WP_DIGEST_SIZE,
     WBLOCKBYTES,
@@ -33,7 +29,7 @@ WP_Update(WP_Struct * const wp, const unsigned char * const data, size_t len)
 }
 
 void
-Init_whirlpool()
+Init_whirlpool(void)
 {
     VALUE mDigest, cDigest_Base, cDigest_Whirlpool;
 
@@ -44,6 +40,5 @@ Init_whirlpool()
 
     cDigest_Whirlpool = rb_define_class_under(mDigest, "Whirlpool", cDigest_Base);
 
-    rb_ivar_set(cDigest_Whirlpool, rb_intern("metadata"),
-      Data_Wrap_Struct(rb_cObject, 0, 0, &whirlpool));
+    rb_ivar_set(cDigest_Whirlpool, rb_id_metadata(), rb_digest_make_metadata(&whirlpool));
 }
